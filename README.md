@@ -1,5 +1,7 @@
 # SpaceRent
 
+GitHub: https://github.com/danchik312/SpaceRent
+
 Build and run
 
 Use JDK 21 and Maven 3.9.
