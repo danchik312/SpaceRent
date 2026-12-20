@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+    <head th:replace="~{index :: head}"></head>
+    <body>
+        <header th:replace="~{catalog :: publicNav}"></header>
+        <main class="editor">
+            <h2 th:text="${adminLogin==true ? 'Administrator sign in' : 'Manager sign in'}"></h2>
+            <form method="post" th:action="@{/login}">
+                <p th:if="${param.error}">Incorrect username or password.</p>
+                <label>
+                    Username
+                    <input name="username" required>
+                </label>
+                <label>
+                    Password
+                    <input name="password" type="password" required>
+                </label>
+                <button class="btn">Sign in</button>
+            </form>
+        </main>
+    </body>
+</html>

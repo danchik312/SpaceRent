@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="~{index :: head}"></head>
+    <body>
+        <header th:replace="~{index :: nav}"></header>
+        <main class="editor">
+            <h2 th:text="|${edit ? 'Edit' : 'Add'} · ${page}|"></h2>
+            <form method="post" th:action="@{/save/{p}(p=${page})}">
+                <input type="hidden" name="edit" th:value="${edit}">
+                <label th:each="f : ${fields}">
+                    <span th:text="${labels.getOrDefault(f, f)}"></span>
+                    <select th:if="${choices.containsKey(f)}" th:name="${f}" required>
+                        <option value="">Choose…</option>
+                        <option th:each="o : ${choices.get(f)}" th:value="${o.key}" th:text="${o.value}" th:selected="${o.key==#strings.toString(recordValues.get(f))}"></option>
+                    </select>
+                    <input th:unless="${choices.containsKey(f)}"
+                           th:name="${f}"
+                           th:value="${recordValues.get(f)}"
+                           th:readonly="${edit and f=='id'}"
+                           th:maxlength="${f=='id' ? 20 : 100}"
+                           th:type="${f=='started' ? 'date' : numbers.contains(f) ? 'number' : 'text'}"
+                           th:min="${f=='rent' or f=='area' ? '0.01' : '1'}"
+                           th:step="${f=='rent' or f=='area' ? '0.01' : '1'}"
+                           th:max="${f=='months' ? maxMonths : null}" required>
+                </label>
+                <label th:if="${page=='managers'}">
+                    <span th:text="${needsPassword ? 'Password (8+ characters)' : 'New password (leave blank to keep current)'}"></span>
+                    <input name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" th:required="${needsPassword}">
+                </label>
+                <p id="estimate" th:if="${fields.contains('months')}"></p>
+                <div class="actions">
+                    <button class="btn">Save</button>
+                    <a th:href="@{/list/{p}(p=${page})}">Cancel</a>
+                </div>
+            </form>
+        </main>
+    </body>
+</html>

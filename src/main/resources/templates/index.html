@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+    <head th:fragment="head">
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>SpaceRent · Bishkek</title>
+        <link rel="stylesheet" href="/style.css">
+        <script defer src="/site.js"></script>
+    </head>
+    <body>
+        <header th:fragment="nav">
+            <nav>
+                <a class="logo" th:href="${isAdmin ? '/admin' : '/manager'}">SpaceRent<span>.</span></a>
+                <a th:each="s : ${sections}" th:href="@{/list/{s}(s=${s})}" th:text="${s}" th:classappend="${s.name()==page ? 'on' : ''}"></a>
+                <small th:text="${staffId}"></small>
+                <a th:if="${isAdmin}" href="/">Catalog</a>
+                <form method="post" th:action="@{/logout}">
+                    <button>Sign out</button>
+                </form>
+            </nav>
+        </header>
+        <main>
+            <a id="incoming" href="/list/requests" hidden class="btn" role="status" th:attr="data-pending=${pending}">New requests · Open inbox</a>
+            <section class="hero" th:if="${page=='buildings' or detail!=null}" th:style="${detail!=null ? 'background-image:url(/'+detail.kind+'.jpg)' : ''}">
+                <div>
+                    <small th:text="${detail==null ? 'PROPERTY MANAGEMENT' : detail.kind}"></small>
+                    <h1 th:text="${detail==null ? 'Buildings' : detail.address}"></h1>
+                    <a th:if="${detail==null}" href="/list/spaces" class="btn">View spaces</a>
+                    <p th:if="${detail!=null}" th:text="|${detail.details} · ${detail.floors} floors · ${detail.area} m² · Built ${detail.built} · Capacity ${detail.capacity}|"></p>
+                </div>
+            </section>
+            <section class="stats" th:if="${page=='buildings'}">
+                <div>
+                    Available spaces
+                    <b th:text="${available}"></b>
+                </div>
+                <div>
+                    Active contracts
+                    <b th:text="${active}"></b>
+                </div>
+                <div>
+                    Pending requests
+                    <b th:text="${pending}"></b>
+                </div>
+                <div>
+                    Buildings
+                    <b th:text="${rows.size()}"></b>
+                </div>
+            </section>
+            <div class="line">
+                <h2 th:text="${page=='requests' and !isAdmin ? 'My requests' : page}"></h2>
+                <a th:if="${canEdit}" class="btn" th:href="@{/form/{p}(p=${page})}">+ Add new</a>
+            </div>
+            <div class="tools">
+                <input id="search" placeholder="Search records" aria-label="Search records">
+                <select id="kind" th:if="${page=='buildings' or page=='spaces'}" aria-label="Type">
+                    <option value="">All types</option>
+                    <option>Residential</option>
+                    <option>Commercial</option>
+                    <option>School</option>
+                </select>
+                <select id="status" aria-label="Status" th:if="${page!='tenants' and page!='managers'}">
+                    <option value="">All statuses</option>
+                </select>
+                <input th:if="${page=='spaces'}" type="number" id="max" min="0" placeholder="Max rent · KGS">
+                <input th:if="${page=='spaces'}" type="number" id="min" min="0" placeholder="Min area · m²">
+                <select id="sort" aria-label="Order">
+                    <option value="id">ID ↑</option>
+                    <option value="title">Name ↑</option>
+                    <option th:if="${fields.contains('area')}" value="area">Area ↓</option>
+                    <th:block th:if="${fields.contains('rent')}">
+                        <option value="rent">Rent ↑</option>
+                        <option value="high">Rent ↓</option>
+                    </th:block>
+                </select>
+            </div>
+            <p th:if="${page=='requests'}" th:text="|${pending} pending · Refresh to see new applications|"></p>
+            <p id="count"></p>
+            <section id="cards" th:class="${page=='buildings' or page=='spaces' ? 'grid' : 'list'}">
+                <th:block th:each="row : ${rows}">
+                    <article th:if="${detail==null or detail.id==row['building']}"
+ th:attr="data-id=${row.id},data-kind=${row['kind']},data-rent=${row['rent']},data-area=${row['area']},data-status=${page=='buildings' ? (row.free>0 ? 'Available' : 'No vacancies') : row['status']}">
+                        <img th:if="${row['kind']!=null}" th:src="|/${row.kind}.jpg|" alt="">
+                        <div class="body">
+                            <small th:text="|${row['kind'] ?: page} · #${row.id}|"></small>
+                            <h3 th:text="${row['address'] ?: row['name']}"></h3>
+                            <p th:if="${page=='buildings'}" th:text="|${row.purpose} · ${row.area} m² · ${row.free} available|"></p>
+                            <div class="values" th:unless="${page=='buildings'}">
+                                <span th:each="field : ${fields}" th:unless="${field=='id' or field=='name' or field=='passport'}">
+                                    <em th:text="${#strings.replace(field,'level_no','floor')}"></em>
+                                    <b th:text="${row.get(field)}"></b>
+                                </span>
+                                <span th:if="${page=='contracts' or page=='requests'}">
+                                    <em>
+                                        Passport ID
+                                    </em>
+                                    <b th:text="${row['passport'] ?: 'Not recorded'}"></b>
+                                </span>
+                                <span th:if="${page=='contracts'}">
+                                    <em>
+                                        End (exclusive)
+                                    </em>
+                                    <b th:text="${row.until}"></b>
+                                </span>
+                                <span th:if="${page=='contracts'}">
+                                    <em>
+                                        Status
+                                    </em>
+                                    <b th:text="${row.status}"></b>
+                                </span>
+                                <span th:if="${row['total']!=null}">
+                                    <em>
+                                        Total KGS
+                                    </em>
+                                    <b th:text="${row.total}"></b>
+                                </span>
+                            </div>
+                            <div class="actions">
+                                <a th:if="${page=='buildings'}" th:href="@{/building/{id}(id=${row.id})}">Details</a>
+                                <form th:if="${page=='requests' and row.status=='Pending'}" method="post" th:action="@{/decision}">
+                                    <input type="hidden" name="id" th:value="${row.id}">
+                                    <button class="btn" name="status" value="Approved">Approve</button>
+                                    <button name="status" value="Rejected">Reject</button>
+                                </form>
+                                <a th:if="${canEdit}" th:href="@{/form/{p}(p=${page},id=${row.id})}">Edit</a>
+                                <form th:if="${canEdit}" method="post" th:action="@{/delete/{p}(p=${page})}" onsubmit="return confirm('Delete this record?')">
+                                    <input type="hidden" name="id" th:value="${row.id}">
+                                    <button>Delete</button>
+                                </form>
+                            </div>
+                        </div>
+                    </article>
+                </th:block>
+            </section>
+            <footer>SpaceRent · Demo portfolio · Rent in KGS per month · Area in m²</footer>
+        </main>
+    </body>
+</html>

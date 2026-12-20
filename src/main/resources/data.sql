@@ -1,0 +1,14 @@
+INSERT INTO buildings SELECT 'B001','Residential','Ala Park, 12 Chuy Ave, Bishkek',5,1800,2020,20,'Parking' WHERE NOT EXISTS(SELECT 1 FROM setup);
+INSERT INTO buildings SELECT 'B002','Commercial','Orbit Offices, 45 Toktogul St, Bishkek',4,2200,2022,16,'Office centre' WHERE NOT EXISTS(SELECT 1 FROM setup);
+INSERT INTO buildings SELECT 'B003','School','Nova Academy, 18 Manas Ave, Bishkek',3,1600,2018,12,'Learning centre' WHERE NOT EXISTS(SELECT 1 FROM setup);
+INSERT INTO spaces SELECT 1,'B001',101,1,45.5,25000 WHERE NOT EXISTS(SELECT 1 FROM setup);
+INSERT INTO spaces SELECT 2,'B001',102,1,60,32000 WHERE NOT EXISTS(SELECT 1 FROM setup);
+INSERT INTO spaces SELECT 3,'B002',201,2,75.5,40000 WHERE NOT EXISTS(SELECT 1 FROM setup);
+INSERT INTO spaces SELECT 4,'B002',202,2,55,30000 WHERE NOT EXISTS(SELECT 1 FROM setup);
+INSERT INTO spaces SELECT 5,'B003',301,3,90,50000 WHERE NOT EXISTS(SELECT 1 FROM setup);
+INSERT INTO tenants SELECT 'T1','Alex Demo','5550101','alex@example.com','Studio' WHERE NOT EXISTS(SELECT 1 FROM setup);
+INSERT INTO tenants SELECT 'T2','Sam Demo','5550102','sam@example.com','Design' WHERE NOT EXISTS(SELECT 1 FROM setup);
+INSERT INTO managers SELECT 'M1','Dana Demo' WHERE NOT EXISTS(SELECT 1 FROM setup);
+INSERT INTO contracts (id, tenant, space, started, months, rent) SELECT 'C1','T1',1,current_date,12,25000 WHERE NOT EXISTS(SELECT 1 FROM setup);
+INSERT INTO contracts (id, tenant, space, started, months, rent) SELECT 'C2','T2',3,current_date,12,40000 WHERE NOT EXISTS(SELECT 1 FROM setup);
+INSERT INTO setup SELECT 1 WHERE NOT EXISTS(SELECT 1 FROM setup);

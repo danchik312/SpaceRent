@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+    <head th:replace="~{index :: head}"></head>
+    <body>
+        <header th:fragment="publicNav">
+            <nav>
+                <a class="logo" href="/">SpaceRent<span>.</span></a>
+                <a href="/#spaces">Spaces</a>
+                <a href="/track">Track request</a>
+                <a href="/manager">Manager</a>
+            </nav>
+        </header>
+        <main>
+            <section class="hero">
+                <div>
+                    <small>BISHKEK · KYRGYZSTAN</small>
+                    <h1>Find a place to rent in Bishkek</h1>
+                    <a href="#spaces" class="btn">View available spaces</a>
+                </div>
+            </section>
+            <div class="line" id="spaces">
+                <h2>Available spaces</h2>
+            </div>
+            <div class="tools">
+                <input id="search" placeholder="Search by address or type">
+                <select id="kind" aria-label="Type">
+                    <option value="">All types</option>
+                    <option>Residential</option>
+                    <option>Commercial</option>
+                    <option>School</option>
+                </select>
+                <input type="number" id="max" min="0" placeholder="Max rent · KGS">
+                <input type="number" id="min" min="0" placeholder="Min area · m²">
+                <select id="sort" aria-label="Sort">
+                    <option value="id">Default</option>
+                    <option value="rent">Rent ↑</option>
+                    <option value="high">Rent ↓</option>
+                    <option value="area">Area ↓</option>
+                </select>
+            </div>
+            <p id="count"></p>
+            <section class="grid" id="cards">
+                <article th:each="r : ${rows}" th:if="${r.status=='Available'}" th:attr="data-kind=${r.kind},data-id=${r.id},data-area=${r.area},data-rent=${r.rent}">
+                    <img th:src="|/${r.kind}.jpg|" alt="">
+                    <div class="body">
+                        <small th:text="|${r.kind} · № ${r.unit}|"></small>
+                        <h3 th:text="${r.address}"></h3>
+                        <p th:text="|${r.area} m² · Floor ${r.level_no}|"></p>
+                        <b th:text="|${r.rent} KGS / month|"></b>
+                        <div class="actions">
+                            <a class="btn" th:href="@{/apply(space=${r.id})}">Apply for rent</a>
+                        </div>
+                    </div>
+                </article>
+            </section>
+            <footer>SpaceRent · Fictional listings for a student project</footer>
+        </main>
+    </body>
+</html>

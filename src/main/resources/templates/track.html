@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+    <head th:replace="~{index :: head}"></head>
+    <body>
+        <header th:replace="~{catalog :: publicNav}"></header>
+        <main class="editor">
+            <h2>Track your request</h2>
+            <form method="post" th:action="@{/track}">
+                <div th:if="${customer!=null}">
+                    <h3>Request received</h3>
+                    <p>Save the private request number below to check your status later.</p>
+                </div>
+                <label>
+                    Request number
+                    <input name="code" required maxlength="20" th:value="${code}">
+                </label>
+                <button class="btn">Check status</button>
+                <h3 th:if="${result!=null}" th:text="${result}"></h3>
+            </form>
+        </main>
+    </body>
+</html>

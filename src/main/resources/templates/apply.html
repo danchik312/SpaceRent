@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+    <head th:replace="~{index :: head}"></head>
+    <body>
+        <header th:replace="~{catalog :: publicNav}"></header>
+        <main class="editor">
+            <img class="building-photo" th:src="|/${building.kind}.jpg|" alt="">
+            <h3 th:text="${building.address}"></h3>
+            <p th:text="|${building.details} · Built ${building.built} · ${building.floors} floors|"></p>
+            <p th:text="|Space ${unit.unit} · Floor ${unit.level_no} · ${unit.area} m²|"></p>
+            <form method="post" th:action="@{/apply}">
+                <h3>Rental application</h3>
+                <p>Academic demo. Use fictional contact details.</p>
+                <input type="hidden" name="space" th:value="${unit.id}">
+                <input type="hidden" name="customer" th:value="${customer}">
+                <label>
+                    Passport ID
+                    <input name="passport" placeholder="id5031223" autocomplete="off" required minlength="4" maxlength="24" pattern="[A-Za-z0-9\-]{4,24}">
+                </label>
+                <label>
+                    Full name
+                    <input name="name" required maxlength="100">
+                </label>
+                <label>
+                    Phone
+                    <input name="phone" type="tel" minlength="7" maxlength="30" required>
+                </label>
+                <label>
+                    Email
+                    <input type="email" name="email" required maxlength="100">
+                </label>
+                <label>
+                    Employer or occupation
+                    <input name="workplace" required maxlength="100">
+                </label>
+                <label>
+                    Purpose of rental
+                    <input name="purpose" required maxlength="100">
+                </label>
+                <label>
+                    Start date
+                    <input type="date" name="started" th:value="${today}" th:min="${today}" required>
+                </label>
+                <label>
+                    Months
+                    <input type="number" name="months" min="1" th:max="${maxMonths}" value="1" required>
+                </label>
+                <label>
+                    Monthly rent · KGS
+                    <input name="rent" readonly th:value="${unit.rent}">
+                </label>
+                <p id="estimate"></p>
+                <button class="btn">Submit request</button>
+            </form>
+        </main>
+    </body>
+</html>
