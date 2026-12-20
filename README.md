@@ -8,7 +8,7 @@ launch com.example.demo.DemoApplication
 Open http://127.0.0.1:8080/
 
 
-
+Admin panel:
 http://127.0.0.1:8080/admin
 login: admin
 password: Admin123
